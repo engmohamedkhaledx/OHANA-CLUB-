@@ -24,7 +24,7 @@ export function Navbar() {
       <div className="container-oh flex h-18 items-center justify-between">
         <Link href="/" className="focus-ring">
           <Image
-            src="/ohana.new.jpg"
+            src="/ohana.new.png"
             alt="OHANA Club"
             width={90}
             height={90}

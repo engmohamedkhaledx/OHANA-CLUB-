@@ -26,8 +26,8 @@ export function Navbar() {
           <Image
             src="/ohana.new.jpg"
             alt="OHANA Club"
-            width={20}
-            height={20}
+            width={90}
+            height={90}
           />
         </Link>
 

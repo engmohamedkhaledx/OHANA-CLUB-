@@ -1,0 +1,2 @@
+import { Reveal } from "./motion";
+export function SectionHeading({eyebrow,title,description}:{eyebrow:string;title:string;description?:string}){return <Reveal><div className="mb-10 max-w-3xl"><div className="mb-3 text-xs font-bold uppercase tracking-[.3em] gold-text">{eyebrow}</div><h2 className="text-3xl font-black tracking-tight md:text-5xl">{title}</h2>{description&&<p className="mt-4 text-base leading-7 text-white/60 md:text-lg">{description}</p>}</div></Reveal>}

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root { --black:#090909; --red:#8f111b; --red2:#b91c2a; --gold:#c8a24a; --cream:#f7f2e8; --ink:#151515; }
+* { box-sizing: border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--black); color:#f7f5ef; font-family: Arial, Helvetica, sans-serif; }
+::selection { background:var(--gold); color:var(--black); }
+.bg-ohana { background: radial-gradient(circle at 20% 10%, rgba(143,17,27,.24), transparent 32%), radial-gradient(circle at 80% 30%, rgba(200,162,74,.10), transparent 30%), #090909; }
+.pattern { background-image: linear-gradient(rgba(200,162,74,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(200,162,74,.07) 1px, transparent 1px); background-size:36px 36px; }
+.gold-text { color:var(--gold); }
+.red-gradient { background: linear-gradient(135deg,#8f111b,#b91c2a); }
+.glass { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); backdrop-filter:blur(18px); }
+.card { border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.035); border-radius:1.25rem; }
+.container-oh { width:min(1180px, calc(100% - 2rem)); margin-inline:auto; }
+.focus-ring:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }

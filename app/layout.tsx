@@ -1,0 +1,3 @@
+import type {Metadata} from "next"; import "./globals.css"; import {ToastProvider} from "@/components/toaster";
+export const metadata:Metadata={title:{default:"OHANA Club | Where Family Comes First","template":"%s | OHANA Club"},description:"OHANA is a university student activity club focused on community, leadership, creativity and impact.",keywords:["OHANA Club","student activity","university club","student organization"],openGraph:{title:"OHANA Club",description:"Where Family Comes First.",type:"website"}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><ToastProvider/>{children}</body></html>}

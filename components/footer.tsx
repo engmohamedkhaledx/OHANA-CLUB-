@@ -1,2 +1,105 @@
-import Link from "next/link"; import Image from "next/image";
-export function Footer(){return <footer className="border-t border-white/10 bg-[#060606]"><div className="container-oh grid gap-10 py-14 md:grid-cols-4"><div><Image src="/ohana-logo.svg" alt="OHANA Club" width={150} height={43}/><p className="mt-4 max-w-xs text-sm leading-6 text-white/50">A university student activity club building community through leadership, creativity, learning and impact.</p></div><div><h3 className="font-bold">Quick Links</h3><div className="mt-4 grid gap-2 text-sm text-white/55"><Link href="/about">About</Link><Link href="/board">Board</Link><Link href="/events">Events</Link><Link href="/join-us">Join Us</Link></div></div><div><h3 className="font-bold">Departments</h3><div className="mt-4 grid gap-2 text-sm text-white/55"><span>HR</span><span>Marketing</span><span>Project Management</span><span>Operations</span><span>Public Relations</span></div></div><div><h3 className="font-bold">Contact</h3><p className="mt-4 text-sm leading-6 text-white/55">OHANA Club<br/>University Student Activity<br/>Cairo, Egypt</p><p className="mt-3 text-sm text-white/70">ohana.club@example.com</p></div></div><div className="container-oh flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/40 md:flex-row md:items-center md:justify-between"><span>© 2026 OHANA Club. All Rights Reserved.</span><span>Where Family Comes First.</span></div></footer>}
+import Link from "next/link";
+import { Instagram, Facebook } from "lucide-react";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-white/10 bg-black">
+      <div className="container-oh py-12">
+        <div className="grid gap-10 md:grid-cols-3">
+          
+          {/* BRAND */}
+          <div>
+            <h2 className="text-2xl font-black">
+              OHANA
+            </h2>
+
+            <p className="mt-3 max-w-sm text-sm leading-6 text-white/50">
+              One Team. One Vision. One Family.
+            </p>
+          </div>
+
+          {/* QUICK LINKS */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white/70">
+              Quick Links
+            </h3>
+
+            <div className="mt-4 grid gap-3 text-sm text-white/50">
+              <Link
+                href="/about"
+                className="transition hover:text-white"
+              >
+                About
+              </Link>
+
+              <Link
+                href="/board"
+                className="transition hover:text-white"
+              >
+                Board
+              </Link>
+
+              <Link
+                href="/departments"
+                className="transition hover:text-white"
+              >
+                Departments
+              </Link>
+
+              <Link
+                href="/events"
+                className="transition hover:text-white"
+              >
+                Events
+              </Link>
+
+              <Link
+                href="/join-us"
+                className="transition hover:text-white"
+              >
+                Join OHANA
+              </Link>
+            </div>
+          </div>
+
+          {/* SOCIAL */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white/70">
+              Follow OHANA
+            </h3>
+
+            <div className="mt-4 flex gap-3">
+              {/* Facebook */}
+              <a
+                href="https://www.facebook.com/profile.php?id=61550469669181"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="OHANA Facebook"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:border-[#c8a24a]/50 hover:bg-[#c8a24a]/10 hover:text-white"
+              >
+                <Facebook size={20} />
+              </a>
+
+              {/* Instagram */}
+              <a
+                href="https://www.instagram.com/ohana_club_ecu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="OHANA Instagram"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:border-[#c8a24a]/50 hover:bg-[#c8a24a]/10 hover:text-white"
+              >
+                <Instagram size={20} />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM */}
+        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/40">
+          © {new Date().getFullYear()} OHANA Club. All rights reserved.
+        </div>
+      </div>
+    </footer>
+  );
+}
+

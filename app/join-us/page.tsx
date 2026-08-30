@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -59,6 +60,9 @@ export default function Join() {
   const [showModal, setShowModal] = useState(false);
 
   const preferredDepartment = watch("preferred_department");
+  const secondChoiceDepartment = watch(
+    "second_choice_department"
+  );
 
   useEffect(() => {
     async function loadDepartments() {
@@ -83,13 +87,14 @@ export default function Join() {
     loadDepartments();
   }, []);
 
-  const handleDepartmentChange = (value: string) => {
-    setValue("preferred_department", value, {
-      shouldValidate: true,
-    });
+  /*
+   * Open department preview
+   */
+  const openDepartmentModal = (departmentName: string) => {
+    if (!departmentName) return;
 
     const department = departments.find(
-      (d) => d.name === value
+      (d) => d.name === departmentName
     );
 
     if (!department) return;
@@ -98,6 +103,71 @@ export default function Join() {
     setShowModal(true);
   };
 
+  /*
+   * Preferred Department
+   */
+  const handlePreferredDepartmentChange = (
+    value: string
+  ) => {
+    setValue("preferred_department", value, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+
+    openDepartmentModal(value);
+  };
+
+  /*
+   * Second Choice
+   */
+  const handleSecondChoiceChange = (
+    value: string
+  ) => {
+    /*
+     * Prevent choosing the same department
+     * as Preferred Department.
+     */
+    if (
+      value &&
+      value === preferredDepartment
+    ) {
+      alert(
+        "You cannot select the same department as your Preferred Department."
+      );
+
+      setValue(
+        "second_choice_department",
+        "",
+        {
+          shouldValidate: true,
+          shouldDirty: true,
+        }
+      );
+
+      return;
+    }
+
+    setValue(
+      "second_choice_department",
+      value,
+      {
+        shouldValidate: true,
+        shouldDirty: true,
+      }
+    );
+
+    /*
+     * Open the same preview modal
+     * for Second Choice.
+     */
+    if (value) {
+      openDepartmentModal(value);
+    }
+  };
+
+  /*
+   * Submit Application
+   */
   const submit = async (values: Form) => {
     const { error } = await createClient()
       .from("recruitment_applications")
@@ -109,7 +179,21 @@ export default function Join() {
     }
 
     setDone(true);
-    reset();
+
+    reset({
+      preferred_department: "",
+      second_choice_department: "",
+    });
+
+    setSelectedDepartment(null);
+    setShowModal(false);
+  };
+
+  /*
+   * Close modal
+   */
+  const closeModal = () => {
+    setShowModal(false);
     setSelectedDepartment(null);
   };
 
@@ -123,7 +207,10 @@ export default function Join() {
         />
 
         <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
-          {/* LEFT */}
+          {/* ========================= */}
+          {/* LEFT SIDE */}
+          {/* ========================= */}
+
           <div>
             <h2 className="text-3xl font-black">
               Why join?
@@ -141,8 +228,8 @@ export default function Join() {
               </li>
 
               <li>
-                • Meet students from different faculties
-                and backgrounds.
+                • Meet students from different
+                faculties and backgrounds.
               </li>
 
               <li>
@@ -156,11 +243,18 @@ export default function Join() {
             </ul>
           </div>
 
+          {/* ========================= */}
           {/* FORM */}
+          {/* ========================= */}
+
           <form
             onSubmit={handleSubmit(submit)}
             className="card grid gap-4 p-6 md:grid-cols-2"
           >
+            {/* ========================= */}
+            {/* BASIC INFORMATION */}
+            {/* ========================= */}
+
             {[
               ["full_name", "Full Name"],
               ["university_id", "University ID"],
@@ -188,14 +282,17 @@ export default function Join() {
               </label>
             ))}
 
+            {/* ========================= */}
             {/* PREFERRED DEPARTMENT */}
+            {/* ========================= */}
+
             <label className="grid gap-2 text-sm">
               <span>Preferred Department</span>
 
               <select
                 value={preferredDepartment || ""}
                 onChange={(e) =>
-                  handleDepartmentChange(
+                  handlePreferredDepartmentChange(
                     e.target.value
                   )
                 }
@@ -222,30 +319,56 @@ export default function Join() {
               )}
             </label>
 
+            {/* ========================= */}
             {/* SECOND CHOICE */}
+            {/* ========================= */}
+
             <label className="grid gap-2 text-sm">
               <span>Second Choice</span>
 
               <select
-                {...register(
-                  "second_choice_department"
-                )}
+                value={secondChoiceDepartment || ""}
+                onChange={(e) =>
+                  handleSecondChoiceChange(
+                    e.target.value
+                  )
+                }
                 className="rounded-xl border border-white/10 bg-[#111] px-4 py-3 outline-none transition focus:border-[#c8a24a]"
               >
-                <option value="">None</option>
+                <option value="">
+                  None
+                </option>
 
                 {departments.map((department) => (
                   <option
                     key={department.id}
                     value={department.name}
+                    disabled={
+                      department.name ===
+                      preferredDepartment
+                    }
                   >
                     {department.name}
+                    {department.name ===
+                      preferredDepartment
+                      ? " — Selected First"
+                      : ""}
                   </option>
                 ))}
               </select>
+
+              {secondChoiceDepartment && (
+                <span className="text-xs text-white/40">
+                  Clicked department will open its
+                  preview.
+                </span>
+              )}
             </label>
 
-            {/* EXPERIENCE */}
+            {/* ========================= */}
+            {/* PREVIOUS EXPERIENCE */}
+            {/* ========================= */}
+
             <label className="grid gap-2 text-sm md:col-span-2">
               <span>Previous Experience</span>
 
@@ -256,7 +379,10 @@ export default function Join() {
               />
             </label>
 
+            {/* ========================= */}
             {/* WHY JOIN */}
+            {/* ========================= */}
+
             <label className="grid gap-2 text-sm md:col-span-2">
               <span>
                 Why do you want to join OHANA?
@@ -275,7 +401,10 @@ export default function Join() {
               )}
             </label>
 
+            {/* ========================= */}
             {/* SUBMIT */}
+            {/* ========================= */}
+
             <button
               disabled={isSubmitting}
               className="rounded-full red-gradient px-6 py-3 font-bold transition hover:opacity-90 disabled:opacity-50 md:col-span-2"
@@ -284,6 +413,10 @@ export default function Join() {
                 ? "Submitting…"
                 : "Submit Application"}
             </button>
+
+            {/* ========================= */}
+            {/* SUCCESS */}
+            {/* ========================= */}
 
             {done && (
               <div className="flex items-center gap-2 text-sm font-bold text-green-400 md:col-span-2">
@@ -299,7 +432,10 @@ export default function Join() {
         </div>
       </div>
 
+      {/* ================================================= */}
       {/* DEPARTMENT PREVIEW MODAL */}
+      {/* ================================================= */}
+
       <AnimatePresence>
         {showModal && selectedDepartment && (
           <motion.div
@@ -307,7 +443,7 @@ export default function Join() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setShowModal(false)}
+            onClick={closeModal}
           >
             <motion.div
               className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#c8a24a]/30 bg-[#090909] p-6 shadow-2xl md:p-8"
@@ -326,22 +462,30 @@ export default function Join() {
                 scale: 0.9,
                 y: 25,
               }}
-              transition={{ duration: 0.25 }}
+              transition={{
+                duration: 0.25,
+              }}
               onClick={(e) =>
                 e.stopPropagation()
               }
             >
-              {/* CLOSE */}
+              {/* ========================= */}
+              {/* CLOSE BUTTON */}
+              {/* ========================= */}
+
               <button
                 type="button"
-                onClick={() => setShowModal(false)}
+                onClick={closeModal}
                 className="absolute right-5 top-5 rounded-full p-2 text-white/50 transition hover:bg-white/10 hover:text-white"
                 aria-label="Close"
               >
                 <X size={22} />
               </button>
 
-              {/* CONTENT */}
+              {/* ========================= */}
+              {/* DEPARTMENT CONTENT */}
+              {/* ========================= */}
+
               <div className="relative">
                 <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#c8a24a]">
                   OHANA Department
@@ -351,16 +495,46 @@ export default function Join() {
                   {selectedDepartment.name}
                 </h2>
 
-                {selectedDepartment.description && (
-                  <p className="mt-6 text-base leading-7 text-white/65">
-                    {selectedDepartment.description}
-                  </p>
+                {/* IMAGE */}
+
+                {selectedDepartment.image_url && (
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
+                    <img
+                      src={
+                        selectedDepartment.image_url
+                      }
+                      alt={
+                        selectedDepartment.name
+                      }
+                      className="h-52 w-full object-cover md:h-64"
+                    />
+                  </div>
                 )}
 
+                {/* DESCRIPTION */}
+
+                {selectedDepartment.description && (
+                  <div className="mt-6">
+                    <h3 className="mb-2 text-lg font-bold text-[#c8a24a]">
+                      About the Department
+                    </h3>
+
+                    <p className="text-base leading-7 text-white/65">
+                      {
+                        selectedDepartment.description
+                      }
+                    </p>
+                  </div>
+                )}
+
+                {/* ========================= */}
                 {/* RESPONSIBILITIES */}
-                {selectedDepartment.responsibilities &&
-                  selectedDepartment.responsibilities.length >
-                    0 && (
+                {/* ========================= */}
+
+                {selectedDepartment
+                  .responsibilities &&
+                  selectedDepartment
+                    .responsibilities.length > 0 && (
                     <div className="mt-8">
                       <h3 className="mb-4 text-lg font-bold text-[#c8a24a]">
                         What will you do?
@@ -368,11 +542,17 @@ export default function Join() {
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         {selectedDepartment.responsibilities.map(
-                          (item) => (
+                          (item, index) => (
                             <div
-                              key={item}
+                              key={`${item}-${index}`}
                               className="rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/75 transition hover:border-[#c8a24a]/30"
                             >
+                              <span className="mr-2 text-[#c8a24a]">
+                                {String(
+                                  index + 1
+                                ).padStart(2, "0")}
+                              </span>
+
                               {item}
                             </div>
                           )
@@ -381,13 +561,14 @@ export default function Join() {
                     </div>
                   )}
 
-                {/* ACTIONS */}
+                {/* ========================= */}
+                {/* ACTION BUTTONS */}
+                {/* ========================= */}
+
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowModal(false)
-                    }
+                    onClick={closeModal}
                     className="flex-1 rounded-xl border border-white/15 px-5 py-3 font-semibold transition hover:bg-white/10"
                   >
                     Change Department
@@ -395,9 +576,7 @@ export default function Join() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowModal(false)
-                    }
+                    onClick={closeModal}
                     className="flex-1 rounded-xl bg-red-800 px-5 py-3 font-bold transition hover:bg-red-700"
                   >
                     Continue Application

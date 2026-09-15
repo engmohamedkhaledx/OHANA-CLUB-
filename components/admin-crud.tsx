@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import { UploadImage } from "./upload-image";
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 type Field = {
@@ -17,12 +17,11 @@ type Field = {
     | "number"
     | "select"
     | "image"
+    | "video"
     | "checkbox";
   required?: boolean;
   options?: { label: string; value: string }[];
   bucket?: string;
-
-  // لو field محتاج يتحفظ كـ array في Supabase
   array?: boolean;
 };
 
@@ -50,6 +49,7 @@ export function AdminCrud({
   const [editing, setEditing] = useState<any | null>(null);
   const [form, setForm] = useState<any>({});
   const [loading, setLoading] = useState(true);
+  const [uploadingVideo, setUploadingVideo] = useState<string | null>(null);
 
   const client = createClient();
 
@@ -80,19 +80,67 @@ export function AdminCrud({
     load();
   }, []);
 
+  const uploadVideo = async (
+    file: File,
+    field: Field
+  ) => {
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      toast.error("Please select a valid video file.");
+      return;
+    }
+
+    const maxSize = 100 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      toast.error("Video must be smaller than 100MB.");
+      return;
+    }
+
+    setUploadingVideo(field.key);
+
+    try {
+      const extension =
+        file.name.split(".").pop()?.toLowerCase() || "mp4";
+
+      const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+      const bucket = field.bucket || "season-recap";
+
+      const { error: uploadError } = await client.storage
+        .from(bucket)
+        .upload(fileName, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data } = client.storage
+        .from(bucket)
+        .getPublicUrl(fileName);
+
+      setForm({
+        ...form,
+        [field.key]: data.publicUrl,
+      });
+
+      toast.success("Video uploaded successfully.");
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error?.message || "Failed to upload video.");
+    } finally {
+      setUploadingVideo(null);
+    }
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    /*
-     * Convert textarea values that are marked as array
-     * from:
-     *
-     * Recruitment, Interviews, Follow-up
-     *
-     * into:
-     *
-     * ["Recruitment", "Interviews", "Follow-up"]
-     */
     const processedForm = { ...form };
 
     fields.forEach((field) => {
@@ -129,7 +177,6 @@ export function AdminCrud({
       setOpen(false);
       setEditing(null);
       setForm({});
-
       load();
     }
   };
@@ -162,10 +209,6 @@ export function AdminCrud({
     if (row) {
       const initialForm = { ...row };
 
-      /*
-       * Convert Supabase array back into comma-separated
-       * text for the textarea.
-       */
       fields.forEach((field) => {
         if (
           field.array &&
@@ -263,6 +306,10 @@ export function AdminCrud({
                         ? row[field.key]
                           ? "Image"
                           : "—"
+                        : field.type === "video"
+                        ? row[field.key]
+                          ? "Video"
+                          : "—"
                         : Array.isArray(row[field.key])
                         ? row[field.key].join(", ")
                         : row[field.key] ?? "—"}
@@ -320,7 +367,8 @@ export function AdminCrud({
                 <label
                   key={field.key}
                   className={`grid gap-2 text-sm ${
-                    field.type === "textarea"
+                    field.type === "textarea" ||
+                    field.type === "video"
                       ? "md:col-span-2"
                       : ""
                   }`}
@@ -346,8 +394,8 @@ export function AdminCrud({
                       }
                       className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-[#c8a24a]"
                     />
-                  ) : /* SELECT */
-                  field.type === "select" ? (
+                  ) : field.type === "select" ? (
+                    /* SELECT */
                     <select
                       required={field.required}
                       value={form[field.key] ?? ""}
@@ -372,8 +420,8 @@ export function AdminCrud({
                         </option>
                       ))}
                     </select>
-                  ) : /* IMAGE */
-                  field.type === "image" ? (
+                  ) : field.type === "image" ? (
+                    /* IMAGE */
                     <div className="grid gap-2">
                       <input
                         value={form[field.key] ?? ""}
@@ -400,8 +448,60 @@ export function AdminCrud({
                         }
                       />
                     </div>
-                  ) : /* CHECKBOX */
-                  field.type === "checkbox" ? (
+                  ) : field.type === "video" ? (
+                    /* VIDEO */
+                    <div className="grid gap-3">
+                      <input
+                        value={form[field.key] ?? ""}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            [field.key]: e.target.value,
+                          })
+                        }
+                        placeholder="Video URL"
+                        className="rounded-xl border border-white/10 bg-white/5 px-4 py-3"
+                      />
+
+                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-4 text-sm font-semibold transition hover:bg-white/10">
+                        <Upload size={17} />
+
+                        {uploadingVideo === field.key
+                          ? "Uploading..."
+                          : "Upload Video"}
+
+                        <input
+                          type="file"
+                          accept="video/*"
+                          className="hidden"
+                          disabled={
+                            uploadingVideo === field.key
+                          }
+                          onChange={(e) => {
+                            const file =
+                              e.target.files?.[0];
+
+                            if (file) {
+                              uploadVideo(file, field);
+                            }
+
+                            e.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
+
+                      {form[field.key] && (
+                        <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
+                          <video
+                            src={form[field.key]}
+                            controls
+                            className="max-h-72 w-full"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : field.type === "checkbox" ? (
+                    /* CHECKBOX */
                     <input
                       type="checkbox"
                       checked={!!form[field.key]}
@@ -448,7 +548,11 @@ export function AdminCrud({
                 Cancel
               </button>
 
-              <button className="rounded-full red-gradient px-6 py-3 font-bold">
+              <button
+                type="submit"
+                disabled={uploadingVideo !== null}
+                className="rounded-full red-gradient px-6 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
                 Save
               </button>
             </div>

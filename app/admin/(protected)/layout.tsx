@@ -13,6 +13,7 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
+import MobileAdminNav from "@/components/admin/mobile-admin-nav";
 
 const nav = [
   ["Overview", "/admin", LayoutDashboard],
@@ -27,22 +28,24 @@ const nav = [
   ["Settings", "/admin/settings", Settings],
 ] as const;
 
+type Role = "super_admin" | "admin" | "recruitment_admin";
+
 export default async function ProtectedAdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const s = await createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
-  } = await s.auth.getUser();
+  } = await supabase.auth.getUser();
 
   if (!user) {
     redirect("/admin/login");
   }
 
-  const { data: admin, error } = await s
+  const { data: admin, error } = await supabase
     .from("admin_profiles")
     .select("role, active")
     .eq("id", user.id)
@@ -52,27 +55,37 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
-  let visibleNav;
+  const role = admin.role as Role;
 
-  if (admin.role === "super_admin") {
-    visibleNav = [
-      ...nav,
-      ["Admin Management", "/admin/admins", Users] as const,
-    ];
-  } else if (admin.role === "admin") {
-    visibleNav = nav;
-  } else if (admin.role === "recruitment_admin") {
-    visibleNav = [
-      ["Applications", "/admin/applications", FileText] as const,
-    ];
-  } else {
+  if (
+    role !== "super_admin" &&
+    role !== "admin" &&
+    role !== "recruitment_admin"
+  ) {
     redirect("/admin/login");
   }
 
+  const visibleNav =
+    role === "recruitment_admin"
+      ? nav.filter(([label]) => label === "Applications")
+      : role === "super_admin"
+        ? [
+            ...nav,
+            ["Admin Management", "/admin/admins", Users] as const,
+          ]
+        : nav;
+
   return (
     <div className="min-h-screen bg-[#090909]">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-white/10 bg-[#070707] p-5 lg:block">
-        <Link href="/admin">
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/10 bg-[#070707] p-5 lg:block">
+        <Link
+          href={
+            role === "recruitment_admin"
+              ? "/admin/applications"
+              : "/admin"
+          }
+        >
           <span className="text-2xl font-black">
             OHANA<span className="gold-text">.</span>
           </span>
@@ -83,7 +96,7 @@ export default async function ProtectedAdminLayout({
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/60 hover:bg-white/5 hover:text-white"
+              className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"
             >
               <Icon size={17} />
               {label}
@@ -96,22 +109,21 @@ export default async function ProtectedAdminLayout({
           method="post"
           className="absolute bottom-5 left-5 right-5"
         >
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/50 hover:bg-white/5">
+          <button
+            type="submit"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-white/50 transition hover:bg-white/5 hover:text-white"
+          >
             <LogOut size={17} />
             Sign out
           </button>
         </form>
       </aside>
 
-      <main className="lg:ml-64">
-        <div className="border-b border-white/10 px-5 py-4 lg:hidden">
-          <Link href="/admin" className="font-black">
-            OHANA<span className="gold-text">.</span>
-          </Link>
-        </div>
+      {/* Mobile Navigation */}
+      <MobileAdminNav role={role} />
 
-        {children}
-      </main>
+      {/* Main Content */}
+      <main className="lg:ml-64">{children}</main>
     </div>
   );
 }

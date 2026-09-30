@@ -11,6 +11,8 @@ export const metadata = {
 export default async function SeasonRecap() {
   const s = await createClient();
 
+
+  
   const [{ data: sections }, { data: achievements }] = await Promise.all([
     s
       .from("season_recap_sections")

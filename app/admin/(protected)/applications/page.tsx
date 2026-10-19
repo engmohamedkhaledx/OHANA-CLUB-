@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import ExportApplicationsButton from "@/components/admin/export-applications-button";
+import DeleteApplicationButton from "@/components/admin/delete-application-button";
 
 export default async function Applications() {
   const supabase = await createClient();
@@ -51,6 +52,10 @@ export default async function Applications() {
               <span className="text-xs gold-text">
                 {new Date(a.created_at).toLocaleString("en-GB")}
               </span>
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <DeleteApplicationButton applicationId={a.id} />
             </div>
 
             <div className="mt-5 grid gap-4 text-sm md:grid-cols-3">

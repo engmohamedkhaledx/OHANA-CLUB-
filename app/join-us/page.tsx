@@ -169,13 +169,27 @@ export default function Join() {
    * Submit Application
    */
   const submit = async (values: Form) => {
+    const applicationId = crypto.randomUUID();
     const { error } = await createClient()
       .from("recruitment_applications")
-      .insert(values);
+      .insert({ id: applicationId, ...values });
 
     if (error) {
       alert(error.message);
       return;
+    }
+
+    try {
+      const syncResponse = await fetch("/api/recruitment-sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source_application_id: applicationId }),
+      });
+      if (!syncResponse.ok) {
+        console.warn("Application was saved; tracker synchronization remains queued.");
+      }
+    } catch (syncError) {
+      console.warn("Application was saved; tracker synchronization remains queued.", syncError);
     }
 
     setDone(true);

@@ -56,6 +56,19 @@ export async function DELETE(
     .eq("id", id);
 
   if (deleteError) {
+    if (
+      deleteError.code === "P0001" &&
+      deleteError.message === "recruitment_sync_pending"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "This application is still waiting to sync to the Tracker. Retry synchronization before deleting it.",
+        },
+        { status: 409 }
+      );
+    }
+
     console.error("Failed to delete application:", deleteError);
     return NextResponse.json(
       { error: "Failed to delete application." },

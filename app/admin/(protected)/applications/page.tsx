@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import ExportApplicationsButton from "@/components/admin/export-applications-button";
 import DeleteApplicationButton from "@/components/admin/delete-application-button";
+import RecruitmentSyncPanel from "@/components/admin/recruitment-sync-panel";
 
 export default async function Applications() {
   const supabase = await createClient();
@@ -34,6 +35,8 @@ export default async function Applications() {
 
         <ExportApplicationsButton applications={data ?? []} />
       </div>
+
+      <RecruitmentSyncPanel />
 
       <div className="mt-8 grid gap-4">
         {data?.map((a) => (
